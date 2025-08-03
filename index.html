@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #1c1e21;
+        }
+        .choices {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+        .choice {
+            font-size: 3rem;
+            padding: 1rem;
+            border: 2px solid transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .choice:hover {
+            transform: scale(1.1);
+            border-color: #ddd;
+        }
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 2rem;
+            font-size: 1.5rem;
+        }
+        .score {
+            padding: 0 2rem;
+        }
+        #result {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            min-height: 2.5rem;
+        }
+        #restart-btn {
+            margin-top: 1.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #1877f2;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #restart-btn:hover {
+            background-color: #166fe5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Rock - Paper - Scissors</h1>
+        <p>Choose your move:</p>
+        <div class="choices">
+            <span class="choice" id="rock">✊</span>
+            <span class="choice" id="paper">✋</span>
+            <span class="choice" id="scissors">✌️</span>
+        </div>
+        <div id="result"></div>
+        <div class="score-board">
+            <div class="score">
+                <h3>You</h3>
+                <p id="player-score">0</p>
+            </div>
+            <div class="score">
+                <h3>Computer</h3>
+                <p id="computer-score">0</p>
+            </div>
+        </div>
+        <button id="restart-btn">Restart Game</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const choices = document.querySelectorAll('.choice');
+            const playerScoreEl = document.getElementById('player-score');
+            const computerScoreEl = document.getElementById('computer-score');
+            const resultEl = document.getElementById('result');
+            const restartBtn = document.getElementById('restart-btn');
+
+            let playerScore = 0;
+            let computerScore = 0;
+
+            const outcomes = {
+                rock: { rock: 'draw', paper: 'lose', scissors: 'win' },
+                paper: { rock: 'win', paper: 'draw', scissors: 'lose' },
+                scissors: { rock: 'lose', paper: 'win', scissors: 'draw' }
+            };
+
+            choices.forEach(choice => {
+                choice.addEventListener('click', () => {
+                    playRound(choice.id);
+                });
+            });
+
+            restartBtn.addEventListener('click', restartGame);
+
+            function getComputerChoice() {
+                const options = ['rock', 'paper', 'scissors'];
+                const randomIndex = Math.floor(Math.random() * 3);
+                return options[randomIndex];
+            }
+
+            function playRound(playerChoice) {
+                const computerChoice = getComputerChoice();
+                const result = outcomes[playerChoice][computerChoice];
+
+                updateScore(result);
+                displayResult(result, playerChoice, computerChoice);
+            }
+
+            function updateScore(result) {
+                if (result === 'win') {
+                    playerScore++;
+                } else if (result === 'lose') {
+                    computerScore++;
+                }
+                playerScoreEl.textContent = playerScore;
+                computerScoreEl.textContent = computerScore;
+            }
+
+            function displayResult(result, playerChoice, computerChoice) {
+                const playerEmoji = document.getElementById(playerChoice).textContent;
+                const computerEmoji = document.getElementById(computerChoice).textContent;
+                
+                let message = '';
+                if (result === 'win') {
+                    message = `You Win! ${playerEmoji} beats ${computerEmoji}`;
+                    resultEl.style.color = 'green';
+                } else if (result === 'lose') {
+                    message = `You Lose! ${computerEmoji} beats ${playerEmoji}`;
+                    resultEl.style.color = 'red';
+                } else {
+                    message = `It's a Draw! Both chose ${playerEmoji}`;
+                    resultEl.style.color = '#333';
+                }
+                resultEl.textContent = message;
+            }
+
+            function restartGame() {
+                playerScore = 0;
+                computerScore = 0;
+                playerScoreEl.textContent = playerScore;
+                computerScoreEl.textContent = computerScore;
+                resultEl.textContent = 'Choose your move to start!';
+                resultEl.style.color = '#333';
+            }
+            
+            // Initial message
+            resultEl.textContent = 'Choose your move to start!';
+        });
+    </script>
+
+</body>
+</html>
